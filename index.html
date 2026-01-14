@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학습 사항 입력 팝업</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .popup {
+            background-color: #2d2d2d;
+            color: #ffffff;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .popup-header {
+            padding: 20px;
+            border-bottom: 1px solid #444;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .popup-header .icon {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .popup-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .popup-header .subtitle {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 4px;
+        }
+
+        .popup-content {
+            padding: 20px;
+        }
+
+        .form-section {
+            margin-bottom: 24px;
+        }
+
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+        }
+
+        .form-note {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .input-group {
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .input-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-item:last-child {
+            border-bottom: none;
+        }
+
+        .input-prefix {
+            color: #999;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .input-item input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input-item input::placeholder {
+            color: #666;
+        }
+
+        .tag-input {
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-input .emoji {
+            font-size: 16px;
+        }
+
+        .tag-input input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .tag-input input::placeholder {
+            color: #666;
+        }
+
+        textarea {
+            width: 100%;
+            background-color: #1a1a1a;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            padding: 12px 16px;
+            resize: vertical;
+            min-height: 120px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        textarea::placeholder {
+            color: #666;
+        }
+
+        .note-text {
+            color: #999;
+            font-size: 12px;
+            font-style: italic;
+            margin-top: 8px;
+        }
+
+        .blur-note {
+            color: #6b9bd1;
+            font-size: 12px;
+            font-style: italic;
+            margin-top: 8px;
+        }
+
+        .popup-footer {
+            padding: 20px;
+            border-top: 1px solid #444;
+            display: flex;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .footer-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #999;
+        }
+
+        .icon-pdf {
+            color: #e74c3c;
+        }
+
+        .icon-check {
+            color: #27ae60;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel {
+            background-color: #3a3a3a;
+            color: #fff;
+        }
+
+        .btn-cancel:hover {
+            background-color: #4a4a4a;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 스크롤바 스타일 */
+        .popup::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .popup::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        .popup::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+
+        .popup::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="popup-overlay">
+        <div class="popup">
+            <div class="popup-header">
+                <div class="icon"></div>
+                <div>
+                    <h2>[D-14] 우리 학교 시험 출결계</h2>
+                    <div class="subtitle">
+                        <span style="color:#999; font-size:0.9em;">지금 가장 많이 다운로드된 족보예요.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="popup-content">
+                <div class="form-section">
+                    <label class="form-label">선택/정보 (Input)</label>
+                    <div class="input-group">
+                        <div class="input-item">
+                            <span class="input-prefix">(글그인 X)</span>
+                            <input type="text" placeholder="[지역 선택 v] [학교 선택 v] [출판사 선택 v]">
+                        </div>
+                        <div class="input-item">
+                            <span class="input-prefix">(글그인 O)</span>
+                            <span style="font-size: 14px;">👍</span>
+                            <input type="text" placeholder="대성중학교 3학년 1학기 중간고사">
+                        </div>
+                    </div>
+                    <div class="form-note">비로그인 시 드롭다운 노출</div>
+                </div>
+
+                <div class="form-section">
+                    <label class="form-label">데이터 태그 (Tag)</label>
+                    <div class="tag-input">
+                        <span class="emoji">❌</span>
+                        <input type="text" placeholder="최다 빈출   오답률 72%   서술형 주의">
+                    </div>
+                    <div class="form-note">문제 설명에 사용 강력 태그</div>
+                </div>
+
+                <div class="form-section">
+                    <label class="form-label">문제 영역 (Body)</label>
+                    <textarea placeholder="[문제] 다음 글을 읽고, 글쓴이가 말하고자 하는 바로 가장 적절한 것은?
+
+(지문 이미지 및 5지 선다형 문제 노출)
+
+...
+
+(정답 및 해설 부분은 블러(Blur) 처리)"></textarea>
+                    <div class="form-note note-text">(지문 이미지 및 5지 선다형 문제 노출)</div>
+                    <div class="blur-note">(정답 및 해설 부분은 블러(Blur) 처리)</div>
+                    <div class="form-note">자료는 보여주고</div>
+                    <div class="form-note">답은 가림</div>
+                </div>
+
+                <div class="popup-footer">
+                    <div class="footer-item">
+                        <span class="icon-pdf">[PDF 다운로드 icon]</span>
+                        <span>(이 문제만 받기)</span>
+                    </div>
+                    <div class="footer-item">
+                        <span class="icon-check">[전체 족보 받기 >]</span>
+                        <span>(관련 콘텐츠 이동)</span>
+                    </div>
+                </div>
+
+                <div class="form-note" style="margin-top: 12px;">요청하신 버튼 배치</div>
+
+                <div class="button-group">
+                    <button class="btn btn-cancel">취소</button>
+                    <button class="btn btn-submit">등록하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 버튼 이벤트 리스너
+        document.querySelector('.btn-cancel').addEventListener('click', function() {
+            if(confirm('작성 중인 내용이 사라집니다. 정말 취소하시겠습니까?')) {
+                document.querySelector('.popup-overlay').style.display = 'none';
+            }
+        });
+
+        document.querySelector('.btn-submit').addEventListener('click', function() {
+            alert('학습 사항이 등록되었습니다!');
+            document.querySelector('.popup-overlay').style.display = 'none';
+        });
+
+        // 오버레이 클릭 시 팝업 닫기
+        document.querySelector('.popup-overlay').addEventListener('click', function(e) {
+            if(e.target === this) {
+                if(confirm('작성 중인 내용이 사라집니다. 정말 닫으시겠습니까?')) {
+                    this.style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
